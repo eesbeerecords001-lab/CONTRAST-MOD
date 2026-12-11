@@ -3,7 +3,6 @@ name: Build
 on:
   push:
     branches: [ main ]
-  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -12,20 +11,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Descomprimir el proyecto
+        run: unzip -q contraste-mod.zip
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
       - uses: gradle/actions/setup-gradle@v4
-
-      - name: Dar permiso a gradlew
-        run: chmod +x gradlew
+        with:
+          gradle-version: 8.1.1
 
       - name: Compilar
-        run: ./gradlew build
+        working-directory: contraste-mod
+        run: gradle build
 
       - uses: actions/upload-artifact@v4
         with:
           name: contraste-jar
-          path: build/libs/*.jar
+          path: contraste-mod/build/libs/*.jar
